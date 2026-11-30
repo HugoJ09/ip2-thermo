@@ -33,7 +33,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
-BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
+BOX_SIZE_0 = 10               # Hoogte en lengte startvolume
 N = 40                         # Aantal deeltjes
 V_0 = 1                        # Startsnelheid van deeltjes
 RADIUS = 0.3                   # Straal van moleculen
@@ -109,6 +109,8 @@ Het uitvoeren en samennemen van deze functies over een lijst met deeltjes:
 <!-- #endregion -->
 
 ```python tags=["NB3_init"]
+
+
 def create_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes  in lijst """
     particles.clear()
@@ -222,11 +224,13 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 
 ```python tags=["NB3_tempfun"]
 def temperature(particles) -> float:
-    temp = 0.0 
-    f= 2
+    f = 2
     k = 1.380649e-23
-    temp= p.kin_energy/(f*k)
+    # Bereken het gemiddelde van alle deeltjes in de lijst
+    avg_kin_energy = sum(p.kin_energy for p in particles) / len(particles)
+    temp = avg_kin_energy / (f / 2 * k)
     return temp
+
 ```
 
 <!-- #region tags=[] -->
@@ -237,25 +241,39 @@ Gebruik deze functie om een simulatie te maken waarin je de temperatuur als func
 ```
 <!-- #endregion -->
 
-```python tags=["NB3_check_const_temp"]
-# ruimte voor uitwerking
+```python
+import numpy as np
+import matplotlib.pyplot as plt
 
+# Fysische constanten definiëren
+m_lucht = 0.029 / 6.022e23     # Massa luchtmolecuul (kg)
+v_echt = 410.0                 # Gemiddelde snelheid bij 298 K (m/s)
+schaalfactor_lengte = 1.59e-9  # Lengteschaal (m)
+
+# Simulatie uitvoeren
 particles = []
-temperatures = np.zeros(100, dtype=float)
-times = np.linspace(1, 100, 100)
+n_steps = 100
+temperatures = np.zeros(n_steps, dtype=float)
+tijd_stap_sec = DT * (schaalfactor_lengte / v_echt)
+tijden = np.linspace(0, n_steps * tijd_stap_sec, n_steps)
 
 create_particles(particles)
-for i in range(100):
-    take_time_step(particles)
-    # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
 
-plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
-# plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+for i in range(n_steps):
+    take_time_step(particles)
+    # Schaal dimensieloze temperatuur naar SI (Kelvin)
+    temperatures[i] = temperature(particles) * m_lucht * (v_echt**2)
+
+# Plotten met fysieke eenheden op de assen
+plt.figure(figsize=(8, 4))
+plt.plot(tijden, temperatures, 'k.', label='Berekende temperatuur')
+plt.xlabel('Tijd [s]')
+plt.ylabel('Temperatuur [K]')
+plt.title('Systeemtemperatuur in SI-eenheden')
+plt.legend()
+plt.grid(True)
 plt.show()
+
 ```
 
 <!-- #region tags=[] -->
@@ -339,24 +357,30 @@ Maak nu een simulatie waarin je de druk als functie van de tijd toont gedurende 
 
 Je zal zien dat deze grafiek niet een mooie vlakke vorm zal hebben.
 Wat zou je als verklaring hiervoor geven?
+
+Dat de grafiek niet een mooie vlakke vorm heeft, komt doordat de verandering van impuls momentaan is. Het ene moment botsen veel deeltjes tegen de wanden (grote verandering impuls), en het andere moment geen. 
 ```
 
 
 <!-- #endregion -->
 
 ```python tags=["NB3_plot_pres"]
+
 particles = []
+
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
+create_particles(particles)
+
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
 
 plt.figure()
 plt.xlabel('Time [step]')
 plt.ylabel('Pressure [a.u.]')
-
 plt.plot(times, pressures, '-r')
-
 plt.show()
 
 ```
@@ -374,11 +398,14 @@ Probeer bovenstaande simulatie uit te voeren met 400 deeltjes, vergeet niet je v
 
 Klaar?
 Zet je initiële waarden weer terug.
+
+Kleinere druk, maar veel meer piekjes
 ```
 <!-- #endregion -->
 
 ```python tags=[]
-### YOUR CODE HERE ###
+N = 400
+BOX_SIZE_0 = 10*np.sqrt(10) # Oppervlakte wordt 10x zo groot als beide zijden van de doos met een factor sqrt(10) groter worden.
 
 ```
 
@@ -412,6 +439,7 @@ def handle_walls(particles):
         top_down_collision(p)    
     alpha = 0.1
     pressure = alpha * impulse_outward / (4 * BOX_SIZE_0 * DT) + (1-alpha) * pressure # omtrek volume is oppervlak (2D sim)
+
 ```
 
 ```{exercise}
@@ -420,14 +448,22 @@ Kopieer nu je code voor de simulatie waarin je de druk als functie van de tijd h
 
 ```python
 particles = []
-N_steps = 500 
+N_steps = 100 
 pressures = np.zeros(N_steps, dtype=float)
 
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
 
-### YOUR CODE HERE ###
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+plt.plot(times, pressures, '-r')
+plt.show()
 
 ```
 
@@ -439,7 +475,8 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+De simulatie is 2D, waardoor de druk wordt uitgedrukt in kracht per eenheid lengte $(N/m)$. In de echte wereld is druk 3D, dus uitgedrukt in kracht per eenheid oppervlakte $(N/m^2)$.
+
 ```
 
 
@@ -451,7 +488,13 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+De naamgeving is logisch omdat deze de formule goed beschrijft. 
+
+Voortschrijdend: elke nieuwe waarde wordt berekend met de vorige waarde. Zo verschuift als het ware het leesraam van de formule mee bij de berekening van elke nieuwe waarde van P.
+
+Exponentieel: de weegfactor $(1-\alpha)$ van oude metingen wordt bij elke nieuwe berekening kleiner. Deze wordt exponentieel kleiner door de macht $k$.
+
+Gemiddelde: Doordat de vorige waarden van P mee worden genomen ontstaat er een gemakkelijker af te lezen gemiddelde waarde van de druk.
 ```
 
 
@@ -481,7 +524,17 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+# Theoretische druk berekenen
+A = BOX_SIZE_0**2
+v_squared_avg = np.mean([np.dot(p.v, p.v) for p in particles])
+P_theorie = (1.0 * N / A) * (v_squared_avg / 2)
+
+# Gemiddelde uit de simulatie (negeer de eerste 10 stappen waarin het gemiddelde nog opwarmt)
+P_simulatie = np.mean(pressures[10:])
+
+print(f"Theoretische druk: {P_theorie:.4f}")
+print(f"Gemeten gemiddelde druk: {P_simulatie:.4f}")
+
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -495,7 +548,14 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+
+In drie dimensies heeft een kubus met zijde $l$ een wandoppervlak $A_{wand} = l^2$ en een volume $V = l^3$. Omdat de snelheid nu over 3 richtingen $(x, y, z)$ is verdeeld, geldt $\left< v_x^2 \right> = \frac{1}{3} \left< v^2 \right>$. De druk wordt dan dus P = $\frac{1}{3} \frac{mN}{V} \left< v^2 \right>$
+
+Volgens de ideale gaswet (macroscopische thermodynamische model) geldt $PV = NRT$. Onze formule voor $P$, vermenigvuldigd met $V$ geeft: $PV = \frac{2}{3} N(\frac{1}{2} m \left< v^2 \right>)$ (microscopische model). 
+
+Dit geeft: $RT = \frac{2}{3} (\frac{1}{2} m \left< v^2 \right>)$ 
+
+Dus: $E_{kinetisch} = \frac{3}{2} RT$
 ```
 
 

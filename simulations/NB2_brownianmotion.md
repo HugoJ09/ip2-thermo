@@ -48,7 +48,7 @@ Als model gaan we uit van een deel van het volume van een fietsband die onder ee
 ```
 
 ```{solution} ex-recap-1
-$pV=nrT ==> V/n = r*T/p 
+$pV=nRT ==> V/n = R*T/p 
 $met$ p = 10^6, r = 1.38*10^{-23}$ en $T= 293 K$
 invullen geeft $V/N = 4.04 * 10^{-27}$ en daar de derdemachts wortel van geeft ongeveer $1,59 * 10^{-9} = 1,59 nm$
 ```
