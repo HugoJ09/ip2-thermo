@@ -92,7 +92,7 @@ Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlij
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
-BOX_SIZE_0 = 10                # Hoogte en lengte startvolume #m^2
+BOX_SIZE_0 = 10                # Hoogte en lengte startvolume #m
 N = 40                         # Aantal deeltjes 
 V_0 = 1                        # Startsnelheid van deeltjes #m/s
 RADIUS = 0.3                   # Straal van moleculen #m
@@ -322,17 +322,15 @@ energy_tot = []
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
-    # voeg de som van de kinetische energie in deze stap toe aan energy_tot 
-    kin = sum (p.kin_energy for p in particles)
-    energy_tot = np.append(energy_tot,kin)
+    kin = sum(p.kin_energy for p in particles)
+    energy_tot = np.append(energy_tot, kin)
 
-tijd = np.linspace(0,100,100)
-# plot de figuur van de kinetische energie als functie van de tijd. 
+tijd = np.linspace(0, 100, 100)
 plt.figure()
 plt.plot(tijd, energy_tot, 'k.', label='energy_tot')
 plt.xlabel('tijd')
 plt.ylabel('energie')
-plt.ylim(20, np.max(energy_tot)*1.00000000000001)
+plt.ylim(19.9999999999999, np.max(energy_tot) * 1.00000000000001)
 plt.show()
 ```
 
@@ -343,7 +341,7 @@ Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, d
 
 ```{solution} ex-recap-8
 Jouw antwoord hier...
-bij een schaal van 10^-13 zie ik de verschillen pas
+bij een schaal van 10^-13 zie ik de verschillen pas, komt waarschijnlijk voor het optellen van kleine getallen wat python niet kan bijv. 0.1+0.2
 ```
 
 
@@ -579,7 +577,7 @@ for i in range(N-1):
     pos = Box_length_0*np.random.uniform(-1,1,2)
     particles.append(ParticleClass(m=1.0, v=[vx, vy], r = pos, R=.5,c='blue')) 
 
-particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) 
+particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) # aanmaken van een zwaarder deeltje met een rode kleur
 
 ```
 

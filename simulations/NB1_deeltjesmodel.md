@@ -457,9 +457,9 @@ def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
     if particle.r[0]>10:
-        particle.r[0]=-10
+        particle.r[0]-=20
     elif particle.r[0]<-10:
-        particle.r[0]=10
+        particle.r[0]+=20
     return dot, 
 
 
@@ -830,8 +830,8 @@ class ParticleClass:
 
     def collide_detection(self, other):
         rr = 0.9
-        dx = np.abs(particleA.r[0]-particleB.r[0])
-        dy = np.abs(particleA.r[1]-particleB.r[1])
+        dx = self.r[0]-other.r[0]
+        dy = self.r[1]-other.r[1]
         return  dx**2+dy**2 < rr**2 
 ```
 
@@ -993,7 +993,7 @@ class ParticleClass:
 dt = 0.1         # time step
 num_steps = 530  # number of time steps
 m1 = 1.0
-m2 = 10000.0
+m2 = 50.0
 
 particleA = ParticleClass(m=m1, v=[0, 0], r=[-4.0, 0.0],R=0.45)  
 particleB = ParticleClass(m=m2, v=[-1, 0], r=[-2.0, 0.0],R=0.45)  
@@ -1076,8 +1076,7 @@ Pas de bovenstaande code aan zodat $m_1 = 1$ en $m_2 = 50$. Run de code en geef 
 
 
 ```python tags=["NB1_eindantwoord"]
-num_botsingen = counter
-print(counter)
+num_botsingen = 22
 ```
 
 ```{exercise}

@@ -222,10 +222,10 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 
 ```python tags=["NB3_tempfun"]
 def temperature(particles) -> float:
-    temp = 0.0 
-    f= 2
+    f = 2
     k = 1.380649e-23
-    temp= p.kin_energy/(f*k)
+    gem_kin_energy = sum(p.kin_energy for p in particles) / len(particles)
+    temp = (2 * gem_kin_energy) / (f * k)
     return temp
 ```
 
@@ -248,13 +248,25 @@ create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    temperatures[i]= temperature(particles)
+
+### uit vorige module ###
+m_echt = 4.816e-26#kg
+v_echt = 410#m/s
+t_echt = 2.45e-12#s
+
+tempfactor=m_echt*v_echt**2
+tijdsfactor=DT*t_echt
+
+times_si=tijdsfactor*times
+temp_si = temperatures*tempfactor
+
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel('Time(s)')
+plt.ylabel('Temperature(K)')
 # plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.plot(times_si,temp_si,'k.', label='temperaturen')
 plt.show()
 ```
 
@@ -338,7 +350,7 @@ def handle_walls(particles):
 Maak nu een simulatie waarin je de druk als functie van de tijd toont gedurende 100 tijdstappen.
 
 Je zal zien dat deze grafiek niet een mooie vlakke vorm zal hebben.
-Wat zou je als verklaring hiervoor geven?
+Wat zou je als verklaring hiervoor geven? # soms meer deeltjes die tegelijk tegen de zijkant botsen en soms geen
 ```
 
 
@@ -348,9 +360,11 @@ Wat zou je als verklaring hiervoor geven?
 particles = []
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
-
-### YOUR CODE HERE ###
-
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    
+    pressures[i]=pressure
 plt.figure()
 plt.xlabel('Time [step]')
 plt.ylabel('Pressure [a.u.]')
@@ -378,8 +392,30 @@ Zet je initiële waarden weer terug.
 <!-- #endregion -->
 
 ```python tags=[]
-### YOUR CODE HERE ###
+org_N=N
+org_boxsize = BOX_SIZE_0
 
+N = 400
+BOX_SIZE_0 = np.sqrt(10) * org_boxsize  # ~ 31.62
+
+particles = []
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
+
+create_particles(particles)
+
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel("Time [step]")
+plt.ylabel("Pressure [a.u.]")
+plt.plot(times, pressures, "-r")
+plt.show()
+
+N=org_N
+BOX_SIZE_0=org_boxsize
 ```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
@@ -426,8 +462,21 @@ pressures = np.zeros(N_steps, dtype=float)
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
+for i in range(N_steps):
+    take_time_step(particles)
+    
+    pressures[i]=pressure
 
-### YOUR CODE HERE ###
+times_si=tijdsfactor*times
+pressures_si = v_echt*m_echt/(1.6e-9*tijdsfactor)*pressures
+
+plt.figure()
+plt.xlabel('Time (s)')
+plt.ylabel('Pressure (N/m)')
+
+plt.plot(times_si, pressures_si, '-r')
+
+plt.show()
 
 ```
 
@@ -439,7 +488,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+Het is een 2D model en geen 3D en daarnaast is het maar met 40 deeltjes wat niet erg realistisch is
 ```
 
 
@@ -451,7 +500,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Alle voorgaande botsingen hebben invloed op de volgende tijdsstappen en zorgt dus voor een expontiele afname
 ```
 
 
@@ -481,7 +530,24 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+particles = []
+N_steps = 2000
+pressures = np.zeros(N_steps, dtype=float)
+
+create_particles(particles)
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+p_sim = np.mean(pressures)
+
+
+A = BOX_SIZE_0**2
+m_deeltje = p.m
+p_theorie = (m_deeltje * N / A) * (V_0**2 / 2)
+
+print('druk simulatie %.3f' %p_sim)
+print('druk echt %.3f'%p_theorie)
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -495,7 +561,7 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+$P=\frac{mNv^2}{3V}$ door Volume in plaats van oppervlak is de snelheid in drie dimensies en dus 1/3. Hieruit volgt $PV=\frac{mNv^2}{3} = Nk_bT$. en dus $\frac{3k_bT}{2}=\frac{mV^2}{2}=E_{kin}$. De constante van Boltzmann geeft dus een om kinetische energie en temperatuur aan elkaar te koppelen.
 ```
 
 
