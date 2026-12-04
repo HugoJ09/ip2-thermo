@@ -1,4 +1,6 @@
+<!-- #raw -->
 # NB 1: Deeltjesmodel
+<!-- #endraw -->
 
 <!-- #region -->
 Computer simulaties zijn een belangrijk onderdeel bij natuurkundig onderzoek: wat we niet in het lab kunnen doen, of waar we niet goed aan kunnen meten, kunnen we alsnog bestuderen dankzij simulaties. In deze module leggen we de basis voor natuurkundige computer simulaties en maken we de eerste stappen in ons deeltjes model.
@@ -456,10 +458,10 @@ Controleer je eigen antwoord door de functie hierboven even te vervangen door de
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-    if particle.r[0] > 10:
-        particle.r[0] -= 20
-    elif particle.r[0] < -10:
-        particle.r[0] += 20
+    if particle.r[0] > 11:
+        particle.r[0] -= 22
+    elif particle.r[0] < -11:
+        particle.r[0] += 22
     return dot,
 ```
 
@@ -701,9 +703,9 @@ def update(frame):
     track_line.set_data(track_x, track_y)
     
     dot.set_data([particle.r[0]], [particle.r[1]])
-    if particle.r[0]**2>100: # Check if particle is outside the bounds, np.abs could be used but is slower
+    if particle.r[0]**2>100: 
         particle.v[0] = -particle.v[0]
-    if particle.r[1]**2>100: # Check if particle is outside the bounds, np.abs could be used but is slower
+    if particle.r[1]**2>100: 
         particle.v[1] = -particle.v[1]
     return dot, track_line
 
@@ -827,7 +829,7 @@ class ParticleClass:
         self.r += self.v * dt  
 
     def collide_detection(self, other):
-        rr = 0.9
+        rr = self.R + other.R
         dx = self.r[0]-other.r[0]
         dy = self.r[1]-other.r[1]
         return  dx**2+dy**2 < rr**2 
