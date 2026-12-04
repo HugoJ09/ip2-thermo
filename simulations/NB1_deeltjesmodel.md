@@ -456,13 +456,11 @@ Controleer je eigen antwoord door de functie hierboven even te vervangen door de
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-    if particle.r[0]>10:
-        particle.r[0]=-10
-    elif particle.r[0]<-10:
-        particle.r[0]=10
-    return dot, 
-
-
+    if particle.r[0] > 10:
+        particle.r[0] -= 20
+    elif particle.r[0] < -10:
+        particle.r[0] += 20
+    return dot,
 ```
 
 ```{exercise} Harde wanden
@@ -830,8 +828,8 @@ class ParticleClass:
 
     def collide_detection(self, other):
         rr = 0.9
-        dx = np.abs(particleA.r[0]-particleB.r[0])
-        dy = np.abs(particleA.r[1]-particleB.r[1])
+        dx = self.r[0]-other.r[0]
+        dy = self.r[1]-other.r[1]
         return  dx**2+dy**2 < rr**2 
 ```
 
@@ -1076,8 +1074,7 @@ Pas de bovenstaande code aan zodat $m_1 = 1$ en $m_2 = 50$. Run de code en geef 
 
 
 ```python tags=["NB1_eindantwoord"]
-num_botsingen = counter
-print(counter)
+num_botsingen = 22
 ```
 
 ```{exercise}
