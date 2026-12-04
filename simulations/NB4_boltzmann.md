@@ -165,7 +165,11 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N):
+        vx = 0
+        vy = np.random.choice([-V_0,V_0])        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
 ```
 
 
@@ -177,10 +181,29 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
 
-#def calculate_num_steps():
-#    return ...
+def calculate_num_steps():
+    return int(2*BOX_SIZE_0/(DT*V_0))   
+num_steps=calculate_num_steps()
+particles = []
+enerx=[]
+enery=[]
+create_uniform_particles(particles)
+for i in range(num_steps):
+    kinx = sum(1/2*p.m*p.v[0]**2 for p in particles)
+    enerx.append(kinx)
+    kiny = sum(1/2*p.m*p.v[1]**2 for p in particles)
+    enery.append(kiny)
+    take_time_step(particles)
+tijd = np.linspace(0,num_steps,num_steps)
+# plot de figuur van de kinetische energie als functie van de tijd. 
+plt.figure()
+plt.plot(tijd, enerx, 'k.', label='energie x')
+plt.plot(tijd, enery, 'b.', label='energie y')
+plt.xlabel('tijd')
+plt.ylabel('energie')
+plt.show()
 
-### YOUR CODE HERE ###
+
 ```
 
 <!-- #region tags=[] -->
@@ -370,7 +393,24 @@ for i in range(5000):
 norm_counts = tot_counts / 20
 
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return 2*a*v*np.exp(-a*v**2)
+
+bin_centers = 0.5 * (bins[:-1] + bins[1:])
+val, cov = curve_fit(maxwell2d, bin_centers, norm_counts, p0=[1.0])
+a_fit = val[0]
+
+plt.stairs(norm_counts, bins, fill=True, alpha=0.6, label='Simulatie')
+
+v_test = np.linspace(0, 3 * V_0, 200)
+plt.plot(v_test, maxwell2d(v_test, a_fit), 'r-', linewidth=2, label='Fit')
+plt.legend()
+plt.show()
+
+k = 1
+T_fit =  p.m/ (2 * k * a_fit)
+
+print('a_fit = %.3f'%a_fit )
+print('T_fit= %.3f'% T_fit)
 ```
 
 ```{exercise}

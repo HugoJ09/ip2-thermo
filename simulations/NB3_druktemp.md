@@ -225,12 +225,13 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```python tags=["NB3_tempfun"]
 def temperature(particles) -> float:
     f = 2
-    k = 1.380649e-23
+    k = 1
     # Bereken het gemiddelde van alle deeltjes in de lijst
     avg_kin_energy = sum(p.kin_energy for p in particles) / len(particles)
     temp = avg_kin_energy / (f / 2 * k)
     return temp
-
+print(temperature(particles))
+print(sum(p.kin_energy for p in particles) / len(particles))
 ```
 
 <!-- #region tags=[] -->
@@ -244,16 +245,17 @@ Gebruik deze functie om een simulatie te maken waarin je de temperatuur als func
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
+# Simulatie uitvoeren
+particles = []
+n_steps = 100
+temperatures = np.zeros(n_steps, dtype=float)
 
 # Fysische constanten definiëren
 m_lucht = 0.029 / 6.022e23     # Massa luchtmolecuul (kg)
 v_echt = 410.0                 # Gemiddelde snelheid bij 298 K (m/s)
 schaalfactor_lengte = 1.59e-9  # Lengteschaal (m)
+k_boltzmann=1.38072e-23
 
-# Simulatie uitvoeren
-particles = []
-n_steps = 100
-temperatures = np.zeros(n_steps, dtype=float)
 tijd_stap_sec = DT * (schaalfactor_lengte / v_echt)
 tijden = np.linspace(0, n_steps * tijd_stap_sec, n_steps)
 
@@ -262,7 +264,7 @@ create_particles(particles)
 for i in range(n_steps):
     take_time_step(particles)
     # Schaal dimensieloze temperatuur naar SI (Kelvin)
-    temperatures[i] = temperature(particles) * m_lucht * (v_echt**2)
+    temperatures[i] = temperature(particles) * m_lucht * (v_echt**2)/k_boltzmann
 
 # Plotten met fysieke eenheden op de assen
 plt.figure(figsize=(8, 4))
