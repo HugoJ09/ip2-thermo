@@ -230,8 +230,6 @@ def temperature(particles) -> float:
     avg_kin_energy = sum(p.kin_energy for p in particles) / len(particles)
     temp = avg_kin_energy / (f / 2 * k)
     return temp
-print(temperature(particles))
-print(sum(p.kin_energy for p in particles) / len(particles))
 ```
 
 <!-- #region tags=[] -->

@@ -167,7 +167,7 @@ def create_uniform_particles(particles):
     particles.clear()
     for i in range(N):
         vx = 0
-        vy = np.random.choice([-V_0,V_0])        
+        vy = V_0        
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
 ```
@@ -182,7 +182,7 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 # Jouw antwoord
 
 def calculate_num_steps():
-    return int(2*BOX_SIZE_0/(DT*V_0))   
+    return int(round(2*BOX_SIZE_0/(DT*V_0)))   
 num_steps=calculate_num_steps()
 particles = []
 enerx=[]
@@ -407,7 +407,7 @@ plt.legend()
 plt.show()
 
 k = 1
-T_fit =  p.m/ (2 * k * a_fit)
+T_fit =  particles[0].m/ (2 * k * a_fit)
 
 print('a_fit = %.3f'%a_fit )
 print('T_fit= %.3f'% T_fit)
